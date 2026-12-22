@@ -134,6 +134,9 @@ func _reveal_around(center: Vector2i) -> void:
 		for dx in range(-span, span + 1):
 			var x := center.x + dx
 			if x >= 0 and x < GRID_WIDTH:
+				var cell := Vector2i(x, z)
+				if OwariMap.is_enemy_territory(cell):
+					continue
 				_visible[z * GRID_WIDTH + x] = 1
 
 

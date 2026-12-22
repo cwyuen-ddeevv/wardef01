@@ -5,7 +5,7 @@ const YAW := PI / 4.0
 const PITCH := -25.0 * PI / 180.0
 
 @export var min_distance: float = 12.0
-@export var max_distance: float = 112.0
+@export var max_distance: float = 156.0
 @export var zoom_step: float = 4.0
 @export var pan_speed: float = 22.0
 @export var smoothing: float = 8.0

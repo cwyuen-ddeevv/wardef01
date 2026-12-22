@@ -218,34 +218,63 @@ func _enter_game_over() -> void:
 
 func _roll_spawn_cell() -> Vector2i:
 	var dist := _distance_from_territory()
+	var reachable := _reachable_from_base()
 	var preferred: Array[Vector2i] = []
-	var extended: Array[Vector2i] = []
-	var fallback: Array[Vector2i] = []
+	var near: Array[Vector2i] = []
+	var enemy_fallback: Array[Vector2i] = []
+	var any_fallback: Array[Vector2i] = []
 	for z in range(GridManager.GRID_HEIGHT):
 		for x in range(GridManager.GRID_WIDTH):
 			var cell := Vector2i(x, z)
-			var d := dist[z * GridManager.GRID_WIDTH + x]
-			if d <= 0:
+			var idx := z * GridManager.GRID_WIDTH + x
+			var d := dist[idx]
+			if d <= 0 or reachable[idx] == 0:
 				continue
 			if cell == GridManager.END_CELL or grid.territory.is_owned(cell) or grid.astar.is_point_solid(cell):
 				continue
 			if _has_last_spawn and cell == _last_spawn_cell:
 				continue
-			if grid.get_cell_path(cell, GridManager.END_CELL).is_empty():
-				continue
-			fallback.append(cell)
-			if d <= 15:
-				extended.append(cell)
-				if d >= 8:
-					preferred.append(cell)
+			if OwariMap.is_enemy_land(cell):
+				enemy_fallback.append(cell)
+				if d <= 15:
+					near.append(cell)
+					if d >= 8:
+						preferred.append(cell)
+			else:
+				any_fallback.append(cell)
 	var pool: Array[Vector2i] = preferred
 	if pool.is_empty():
-		pool = extended
+		pool = near
 	if pool.is_empty():
-		pool = fallback
+		pool = enemy_fallback
+	if pool.is_empty():
+		pool = any_fallback
 	if pool.is_empty():
 		return GridManager.END_CELL
 	return pool[randi() % pool.size()]
+
+
+func _reachable_from_base() -> PackedByteArray:
+	var w := GridManager.GRID_WIDTH
+	var h := GridManager.GRID_HEIGHT
+	var reach := PackedByteArray()
+	reach.resize(w * h)
+	reach[GridManager.END_CELL.y * w + GridManager.END_CELL.x] = 1
+	var queue: Array[Vector2i] = [GridManager.END_CELL]
+	var head := 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		for offset in TerritoryManager.NEIGHBOR_OFFSETS:
+			var next: Vector2i = cell + offset
+			if not grid.is_in_bounds(next):
+				continue
+			var idx := next.y * w + next.x
+			if reach[idx] != 0 or grid.astar.is_point_solid(next):
+				continue
+			reach[idx] = 1
+			queue.append(next)
+	return reach
 
 
 func _distance_from_territory() -> PackedInt32Array:

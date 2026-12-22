@@ -21,10 +21,10 @@ roughness = 0.95
 
 [sub_resource type="BoxMesh" id="GroundMesh"]
 material = SubResource("GroundMaterial")
-size = Vector3(100, 0.2, 70)
+size = Vector3(140, 0.2, 80)
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(100, 0.2, 70)
+size = Vector3(140, 0.2, 80)
 
 [sub_resource type="StandardMaterial3D" id="StartMaterial"]
 albedo_color = Color(0.9, 0.16, 0.18, 1)
@@ -102,25 +102,25 @@ script = ExtResource("1_arena")
 environment = SubResource("Environment_arena")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, 0.409576, -0.286788, 0, 0.573576, 0.819152, 0.5, -0.709406, 0.496732, 49.5, 9, 34.5)
+transform = Transform3D(0.866025, 0.409576, -0.286788, 0, 0.573576, 0.819152, 0.5, -0.709406, 0.496732, 69.5, 9, 39.5)
 light_color = Color(1, 0.97, 0.9, 1)
 light_energy = 1.4
 shadow_enabled = true
-directional_shadow_max_distance = 160.0
+directional_shadow_max_distance = 220.0
 
 [node name="CameraRig" type="Node3D" parent="."]
-transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 49.5, 0, 23)
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 69.5, 0, 39)
 script = ExtResource("4_camera")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
 fov = 45.0
 near = 0.1
-far = 400.0
+far = 480.0
 current = true
 
 [node name="Ground" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, 34.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.5, 0, 39.5)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
@@ -157,7 +157,7 @@ font_size = 64
 outline_size = 12
 
 [node name="EndMarker" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 0, 36)
 
 [node name="Pad" type="MeshInstance3D" parent="EndMarker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
@@ -259,8 +259,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -256.0
-offset_top = -184.0
+offset_left = -296.0
+offset_top = -176.0
 offset_right = -12.0
 offset_bottom = -10.0
 grow_horizontal = 0

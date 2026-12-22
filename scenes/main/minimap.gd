@@ -1,11 +1,12 @@
 extends Control
 
-const CELL_PX := 2.4
+const CELL_PX := 2.0
 const MAP_ORIGIN := Vector2(2.0, 3.0)
 const MAP_SIZE := Vector2(OwariMap.WIDTH * CELL_PX, OwariMap.HEIGHT * CELL_PX)
 const COLOR_OWNED := Color(0.45, 0.72, 0.34)
 const COLOR_FOG_TINT := Color(0.03, 0.035, 0.05)
 const COLOR_FOG_SCALE := Color(0.5, 0.52, 0.56)
+const COLOR_ENEMY_FOG := Color(0.025, 0.025, 0.035)
 const COLOR_PORTAL := Color(1.0, 0.25, 0.25)
 const COLOR_BASE := Color(0.3, 0.65, 1.0)
 const COLOR_ENEMY := Color(1.0, 0.35, 0.3)
@@ -46,6 +47,8 @@ func _refresh_texture() -> void:
 			var color: Color
 			if _territory.is_owned(cell):
 				color = COLOR_OWNED
+			elif OwariMap.is_enemy_territory(cell):
+				color = COLOR_ENEMY_FOG
 			else:
 				color = OwariMap.terrain_color(OwariMap.get_terrain(cell))
 				if not _territory.is_visible(cell):

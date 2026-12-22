@@ -10,6 +10,7 @@ const TILE_COLOR := Color(0.17, 0.42, 0.12, 1.0)
 const TILE_FLASH_COLOR := Color(0.95, 0.62, 0.08, 1.0)
 const HIGHLIGHT_DURATION := 1.2
 const FOG_COLOR := Color(0.012, 0.018, 0.035, 0.9)
+const ENEMY_FOG_COLOR := Color(0.0, 0.0, 0.0, 1.0)
 
 enum HoverKind { NONE, GROUND, BLOCK_TOP, UNOWNED }
 
@@ -188,7 +189,8 @@ func _build_fog() -> void:
 		for x in range(GRID_WIDTH):
 			var idx := z * GRID_WIDTH + x
 			_fog_multimesh.set_instance_transform(idx, Transform3D(basis, Vector3(float(x), 0.03, float(z))))
-			_fog_multimesh.set_instance_color(idx, FOG_COLOR)
+			var fog_color := ENEMY_FOG_COLOR if OwariMap.is_enemy_territory(Vector2i(x, z)) else FOG_COLOR
+			_fog_multimesh.set_instance_color(idx, fog_color)
 	_fog_revealed.resize(GRID_WIDTH * GRID_HEIGHT)
 
 	var fog_instance := MultiMeshInstance3D.new()
@@ -254,6 +256,8 @@ func _reveal_fog_around(center: Vector2i) -> void:
 		for dx in range(-span, span + 1):
 			var x := center.x + dx
 			if x < 0 or x >= GRID_WIDTH:
+				continue
+			if OwariMap.is_enemy_territory(Vector2i(x, z)):
 				continue
 			var idx := z * GRID_WIDTH + x
 			if _fog_revealed[idx] != 0:
@@ -439,7 +443,7 @@ func _update_hover() -> void:
 	var direction := camera.project_ray_normal(mouse_pos)
 	pointer_ray.global_position = origin
 	pointer_ray.global_rotation = Vector3.ZERO
-	pointer_ray.target_position = direction * 400.0
+	pointer_ray.target_position = direction * 500.0
 	pointer_ray.force_raycast_update()
 	if not pointer_ray.is_colliding():
 		return

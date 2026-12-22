@@ -1,0 +1,268 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/battle_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://scenes/main/grid_manager.gd" id="2_grid"]
+[ext_resource type="Script" path="res://scenes/main/territory_manager.gd" id="3_territory"]
+[ext_resource type="Script" path="res://scenes/main/camera_rig.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scenes/main/minimap.gd" id="5_minimap"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.55, 0.78, 0.93, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.0
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.47, 0.41, 0.32, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+material = SubResource("GroundMaterial")
+size = Vector3(100, 0.2, 70)
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(100, 0.2, 70)
+
+[sub_resource type="StandardMaterial3D" id="StartMaterial"]
+albedo_color = Color(0.9, 0.16, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.22, 0.22, 1)
+emission_energy_multiplier = 1.6
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StartPadMaterial"]
+albedo_color = Color(0.55, 0.1, 0.12, 1)
+emission_enabled = true
+emission = Color(0.7, 0.1, 0.1, 1)
+emission_energy_multiplier = 0.5
+roughness = 0.8
+
+[sub_resource type="TorusMesh" id="StartTorus"]
+material = SubResource("StartMaterial")
+inner_radius = 0.26
+outer_radius = 0.42
+rings = 24
+ring_segments = 12
+
+[sub_resource type="CylinderMesh" id="StartPad"]
+material = SubResource("StartPadMaterial")
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.08
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="EndMaterial"]
+albedo_color = Color(0.2, 0.55, 0.95, 1)
+emission_enabled = true
+emission = Color(0.25, 0.65, 1, 1)
+emission_energy_multiplier = 1.8
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="EndPadMaterial"]
+albedo_color = Color(0.12, 0.28, 0.55, 1)
+emission_enabled = true
+emission = Color(0.15, 0.4, 0.8, 1)
+emission_energy_multiplier = 0.5
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="EndCrystal"]
+material = SubResource("EndMaterial")
+top_radius = 0.0
+bottom_radius = 0.3
+height = 0.9
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="EndPad"]
+material = SubResource("EndPadMaterial")
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.08
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="CursorMaterial"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.25, 0.9, 0.5, 0.45)
+
+[sub_resource type="BoxMesh" id="CursorMesh"]
+material = SubResource("CursorMaterial")
+size = Vector3(0.94, 0.06, 0.94)
+
+[node name="BattleArena" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.409576, -0.286788, 0, 0.573576, 0.819152, 0.5, -0.709406, 0.496732, 49.5, 9, 34.5)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 160.0
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 49.5, 0, 23)
+script = ExtResource("4_camera")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
+fov = 45.0
+near = 0.1
+far = 400.0
+current = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, 34.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("GroundMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("GroundShape")
+
+[node name="PortalMarker" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23)
+
+[node name="Pad" type="MeshInstance3D" parent="PortalMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("StartPad")
+
+[node name="Ring" type="MeshInstance3D" parent="PortalMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("StartTorus")
+
+[node name="Light" type="OmniLight3D" parent="PortalMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+light_color = Color(1, 0.3, 0.3, 1)
+light_energy = 1.6
+omni_range = 3.5
+
+[node name="Label" type="Label3D" parent="PortalMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+billboard = 1
+pixel_size = 0.006
+modulate = Color(1, 0.88, 0.88, 1)
+text = "PORTAL"
+font_size = 64
+outline_size = 12
+
+[node name="EndMarker" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, 26)
+
+[node name="Pad" type="MeshInstance3D" parent="EndMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("EndPad")
+
+[node name="Crystal" type="MeshInstance3D" parent="EndMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("EndCrystal")
+
+[node name="Light" type="OmniLight3D" parent="EndMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+light_color = Color(0.4, 0.7, 1, 1)
+light_energy = 1.6
+omni_range = 3.5
+
+[node name="Label" type="Label3D" parent="EndMarker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+billboard = 1
+pixel_size = 0.006
+modulate = Color(0.88, 0.95, 1, 1)
+text = "BASE"
+font_size = 64
+outline_size = 12
+
+[node name="GridManager" type="Node3D" parent="."]
+script = ExtResource("2_grid")
+
+[node name="Territory" type="Node" parent="GridManager"]
+script = ExtResource("3_territory")
+
+[node name="PointerRay" type="RayCast3D" parent="GridManager"]
+target_position = Vector3(0, 0, -1)
+
+[node name="Cursor" type="MeshInstance3D" parent="GridManager"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("CursorMesh")
+
+[node name="Blocks" type="Node3D" parent="GridManager"]
+
+[node name="Units" type="Node3D" parent="GridManager"]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 240.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="InfoKoku" type="Label" parent="HUD/Root/VBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Koku: 4,000 / 470,000  (40 / 4,700 cells)"
+
+[node name="InfoStatus" type="Label" parent="HUD/Root/VBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Round: 1    Base HP: 100 / 100"
+
+[node name="WaveButton" type="Button" parent="HUD/Root/VBox"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 22
+text = "Start Round (Space)"
+
+[node name="EvalLabel" type="Label" parent="HUD/Root/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Round Evaluation"
+
+[node name="Minimap" type="Control" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -256.0
+offset_top = -184.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("5_minimap")
